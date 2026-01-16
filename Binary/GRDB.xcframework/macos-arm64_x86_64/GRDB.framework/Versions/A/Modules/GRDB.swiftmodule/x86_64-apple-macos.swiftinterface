@@ -19,6 +19,64 @@ extension GRDB.HasOneThroughAssociation : GRDB.AssociationToOne {
   public typealias OriginRowDecoder = Origin
   public typealias RowDecoder = Destination
 }
+@_hasMissingDesignatedInitializers public class TableAliasBase : @unchecked Swift.Sendable {
+  @objc deinit
+}
+extension GRDB.TableAliasBase : Swift.Equatable {
+  public static func == (lhs: GRDB.TableAliasBase, rhs: GRDB.TableAliasBase) -> Swift.Bool
+}
+extension GRDB.TableAliasBase : Swift.Hashable {
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension GRDB.TableAliasBase {
+  public subscript(selectable: some SQLSelectable) -> GRDB.SQLSelection {
+    get
+  }
+  public subscript(expression: some SQLSpecificExpressible & SQLSelectable & SQLOrderingTerm) -> GRDB.SQLExpression {
+    get
+  }
+  public subscript(expression: some SQLJSONExpressible & SQLSpecificExpressible & SQLSelectable & SQLOrderingTerm) -> GRDB.AnySQLJSONExpressible {
+    get
+  }
+  public subscript(ordering: some SQLOrderingTerm) -> GRDB.SQLOrdering {
+    get
+  }
+  public subscript(column: Swift.String) -> GRDB.SQLExpression {
+    get
+  }
+}
+@_hasMissingDesignatedInitializers @dynamicMemberLookup final public class TableAlias<RowDecoder> : GRDB.TableAliasBase, @unchecked Swift.Sendable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init(name: Swift.String? = nil) where RowDecoder == ()
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init(name: Swift.String? = nil, for record: RowDecoder.Type = RowDecoder.self)
+  #endif
+  @objc deinit
+}
+extension GRDB.TableAlias {
+  final public var exists: GRDB.SQLExpression {
+    get
+  }
+}
+extension GRDB.TableAlias where RowDecoder : GRDB.TableRecord {
+  public typealias DatabaseComponents = RowDecoder.DatabaseComponents
+  final public subscript<T>(dynamicMember keyPath: Swift.KeyPath<GRDB.TableAlias<RowDecoder>.DatabaseComponents, T>) -> GRDB.SQLSelection where T : GRDB.SQLSelectable {
+    get
+  }
+  final public subscript<T>(dynamicMember keyPath: Swift.KeyPath<GRDB.TableAlias<RowDecoder>.DatabaseComponents, T>) -> GRDB.SQLExpression where T : GRDB.SQLSpecificExpressible {
+    get
+  }
+  final public subscript<T>(dynamicMember keyPath: Swift.KeyPath<GRDB.TableAlias<RowDecoder>.DatabaseComponents, T>) -> GRDB.AnySQLJSONExpressible where T : GRDB.SQLJSONExpressible {
+    get
+  }
+  final public subscript<T>(dynamicMember keyPath: Swift.KeyPath<GRDB.TableAlias<RowDecoder>.DatabaseComponents, T>) -> GRDB.SQLOrdering where T : GRDB.SQLOrderingTerm {
+    get
+  }
+}
 public struct ListDumpFormat : Swift.Sendable {
   public var header: Swift.Bool
   public var separator: Swift.String
@@ -377,6 +435,9 @@ extension GRDB.HasOneAssociation : GRDB.AssociationToOne {
   public typealias RowDecoder = Destination
 }
 extension GRDB.Database {
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public func withSchemaSource<T>(_ schemaSource: (any GRDB.DatabaseSchemaSource)?, execute block: () throws -> T) rethrows -> T
+  #endif
   final public func schemaVersion() throws -> Swift.Int32
   final public func clearSchemaCache()
   #if compiler(>=5.3) && $NonescapableTypes
@@ -414,12 +475,40 @@ extension GRDB.Database {
   final public func columns(in tableName: Swift.String, in schemaName: Swift.String? = nil) throws -> [GRDB.ColumnInfo]
   #endif
 }
+public struct DatabaseSchemaID : Swift.Hashable, Swift.Sendable {
+  public static let main: GRDB.DatabaseSchemaID
+  public static let temp: GRDB.DatabaseSchemaID
+  public static func attached(_ name: Swift.String) -> GRDB.DatabaseSchemaID
+  public var name: Swift.String {
+    get
+  }
+  public var schemaTableName: Swift.String {
+    get
+  }
+  public static func == (a: GRDB.DatabaseSchemaID, b: GRDB.DatabaseSchemaID) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public struct DatabaseObjectID : Swift.Hashable, Swift.Sendable {
+  public var name: Swift.String
+  public var schemaID: GRDB.DatabaseSchemaID
+  public init(name: Swift.String, schemaID: GRDB.DatabaseSchemaID)
+  public static func == (a: GRDB.DatabaseObjectID, b: GRDB.DatabaseObjectID) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
 public struct ColumnInfo : GRDB.FetchableRecord, Swift.Sendable {
   public let name: Swift.String
   public let type: Swift.String
   public let isNotNull: Swift.Bool
   public let defaultValueSQL: Swift.String?
-  public let primaryKeyIndex: Swift.Int
+  public var primaryKeyIndex: Swift.Int {
+    get
+  }
   public init(row: GRDB.Row)
 }
 public struct IndexInfo : Swift.Sendable {
@@ -523,11 +612,11 @@ extension GRDB.CommonTableExpression {
   public func contains(_ element: some SQLExpressible) -> GRDB.SQLExpression
 }
 extension GRDB.CommonTableExpression {
-  public func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>, on condition: @escaping @Sendable (_ left: GRDB.TableAlias, _ right: GRDB.TableAlias) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<RowDecoder, Destination>
+  public func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>, on condition: @escaping @Sendable (_ left: GRDB.TableAlias<RowDecoder>, _ right: GRDB.TableAlias<Destination>) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<RowDecoder, Destination>
   public func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>) -> GRDB.JoinAssociation<RowDecoder, Destination>
-  public func association<Destination>(to destination: Destination.Type, on condition: @escaping @Sendable (_ left: GRDB.TableAlias, _ right: GRDB.TableAlias) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<RowDecoder, Destination> where Destination : GRDB.TableRecord
+  public func association<Destination>(to destination: Destination.Type, on condition: @escaping @Sendable (_ left: GRDB.TableAlias<RowDecoder>, _ right: GRDB.TableAlias<Destination>) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<RowDecoder, Destination> where Destination : GRDB.TableRecord
   public func association<Destination>(to destination: Destination.Type) -> GRDB.JoinAssociation<RowDecoder, Destination> where Destination : GRDB.TableRecord
-  public func association<Destination>(to destination: GRDB.Table<Destination>, on condition: @escaping @Sendable (_ left: GRDB.TableAlias, _ right: GRDB.TableAlias) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<RowDecoder, Destination>
+  public func association<Destination>(to destination: GRDB.Table<Destination>, on condition: @escaping @Sendable (_ left: GRDB.TableAlias<RowDecoder>, _ right: GRDB.TableAlias<Destination>) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<RowDecoder, Destination>
   public func association<Destination>(to destination: GRDB.Table<Destination>) -> GRDB.JoinAssociation<RowDecoder, Destination>
 }
 @_hasMissingDesignatedInitializers final public class DatabaseSnapshot {
@@ -543,12 +632,12 @@ extension GRDB.DatabaseSnapshot : GRDB.DatabaseSnapshotReader {
   final public func close() throws
   final public func interrupt()
   @_disfavoredOverload final public func read<T>(_ block: (GRDB.Database) throws -> T) rethrows -> T
-  final public func read<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func read<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
   @_disfavoredOverload final public func unsafeRead<T>(_ value: (GRDB.Database) throws -> T) rethrows -> T
-  final public func unsafeRead<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func unsafeRead<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncUnsafeRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -734,7 +823,8 @@ extension GRDB.Table {
   #if compiler(>=5.3) && $NonescapableTypes
   public func limit(_ limit: Swift.Int, offset: Swift.Int? = nil) -> GRDB.QueryInterfaceRequest<RowDecoder>
   #endif
-  public func aliased(_ alias: GRDB.TableAlias) -> GRDB.QueryInterfaceRequest<RowDecoder>
+  public func aliased(_ alias: GRDB.TableAlias<Swift.Void>) -> GRDB.QueryInterfaceRequest<RowDecoder>
+  public func aliased(_ alias: GRDB.TableAlias<RowDecoder>) -> GRDB.QueryInterfaceRequest<RowDecoder>
   public func with<T>(_ cte: GRDB.CommonTableExpression<T>) -> GRDB.QueryInterfaceRequest<RowDecoder>
 }
 extension GRDB.Table where RowDecoder : Swift.Identifiable, RowDecoder.ID : GRDB.DatabaseValueConvertible {
@@ -805,7 +895,7 @@ extension GRDB.Table {
   #endif
 }
 extension GRDB.Table {
-  public func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>, on condition: @escaping @Sendable (_ left: GRDB.TableAlias, _ right: GRDB.TableAlias) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<RowDecoder, Destination>
+  public func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>, on condition: @escaping @Sendable (_ left: GRDB.TableAlias<RowDecoder>, _ right: GRDB.TableAlias<Destination>) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<RowDecoder, Destination>
   public func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>) -> GRDB.JoinAssociation<RowDecoder, Destination>
 }
 extension GRDB.Table {
@@ -870,12 +960,23 @@ extension GRDB.Table {
 extension GRDB.Table {
   #if compiler(>=5.3) && $NonescapableTypes
   @discardableResult
+  public func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignment: (GRDB.Table<RowDecoder>.DatabaseComponents) throws -> GRDB.ColumnAssignment) throws -> Swift.Int where RowDecoder : GRDB.TableRecord
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @discardableResult
+  public func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignments: (GRDB.Table<RowDecoder>.DatabaseComponents) throws -> [GRDB.ColumnAssignment]) throws -> Swift.Int where RowDecoder : GRDB.TableRecord
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @discardableResult
   public func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, _ assignments: [GRDB.ColumnAssignment]) throws -> Swift.Int
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
   @discardableResult
   public func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, _ assignments: GRDB.ColumnAssignment...) throws -> Swift.Int
   #endif
+}
+extension GRDB.Table where RowDecoder : GRDB.TableRecord {
+  public typealias DatabaseComponents = RowDecoder.DatabaseComponents
 }
 public protocol StatementColumnConvertible {
   #if compiler(>=5.3) && $NonescapableTypes
@@ -1095,6 +1196,20 @@ extension GRDB.FTS5CustomTokenizer {
 extension GRDB.Database {
   final public func add(tokenizer: (some FTS5CustomTokenizer).Type)
 }
+public protocol DatabaseSchemaSource : Swift.Sendable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  func columnsForPrimaryKey(_ db: GRDB.Database, inView view: GRDB.DatabaseObjectID) throws -> [Swift.String]?
+  #endif
+}
+extension GRDB.DatabaseSchemaSource {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func columnsForPrimaryKey(_ db: GRDB.Database, inView view: GRDB.DatabaseObjectID) throws -> [Swift.String]?
+  #endif
+}
+extension GRDB.DatabaseSchemaSource {
+  public func then(_ other: some DatabaseSchemaSource) -> some GRDB.DatabaseSchemaSource
+  
+}
 public struct QueryInterfaceRequest<RowDecoder> {
 }
 extension GRDB.QueryInterfaceRequest : GRDB.FetchRequest {
@@ -1108,6 +1223,7 @@ extension GRDB.QueryInterfaceRequest : GRDB.SelectionRequest {
   public func selectWhenConnected(_ selection: @escaping @Sendable (GRDB.Database) throws -> [any GRDB.SQLSelectable]) -> GRDB.QueryInterfaceRequest<RowDecoder>
   public func select<T>(_ selection: [any GRDB.SQLSelectable], as type: T.Type = T.self) -> GRDB.QueryInterfaceRequest<T>
   public func select<T>(_ selection: any GRDB.SQLSelectable..., as type: T.Type = T.self) -> GRDB.QueryInterfaceRequest<T>
+  public func select<T>(_ selection: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) throws -> any GRDB.SQLSelectable, as type: T.Type = T.self) rethrows -> GRDB.QueryInterfaceRequest<T> where RowDecoder : GRDB.TableRecord
   public func select<T>(sql: Swift.String, arguments: GRDB.StatementArguments = StatementArguments(), as type: T.Type = T.self) -> GRDB.QueryInterfaceRequest<T>
   public func select<T>(literal sqlLiteral: GRDB.SQL, as type: T.Type = T.self) -> GRDB.QueryInterfaceRequest<T>
   public func selectPrimaryKey<PrimaryKey>(as type: PrimaryKey.Type = PrimaryKey.self) -> GRDB.QueryInterfaceRequest<PrimaryKey>
@@ -1138,7 +1254,7 @@ extension GRDB.QueryInterfaceRequest : GRDB.TableRequest {
   public var databaseTableName: Swift.String {
     get
   }
-  public func aliased(_ alias: GRDB.TableAlias) -> GRDB.QueryInterfaceRequest<RowDecoder>
+  public func _aliased(_ alias: GRDB.TableAliasBase) -> GRDB.QueryInterfaceRequest<RowDecoder>
 }
 extension GRDB.QueryInterfaceRequest : GRDB.DerivableRequest {
   public func distinct() -> GRDB.QueryInterfaceRequest<RowDecoder>
@@ -1150,6 +1266,9 @@ extension GRDB.QueryInterfaceRequest : GRDB.DerivableRequest {
 extension GRDB.QueryInterfaceRequest {
   public func asRequest<T>(of type: T.Type) -> GRDB.QueryInterfaceRequest<T>
 }
+extension GRDB.QueryInterfaceRequest where RowDecoder : GRDB.TableRecord {
+  public typealias DatabaseComponents = RowDecoder.DatabaseComponents
+}
 extension GRDB.QueryInterfaceRequest {
   public func isEmpty(_ db: GRDB.Database) throws -> Swift.Bool
 }
@@ -1159,12 +1278,21 @@ extension GRDB.QueryInterfaceRequest {
 }
 extension GRDB.QueryInterfaceRequest {
   public func deleteAndFetchStatement(_ db: GRDB.Database, selection: [any GRDB.SQLSelectable]) throws -> GRDB.Statement
+  public func deleteAndFetchStatement(_ db: GRDB.Database, select: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) throws -> [any GRDB.SQLSelectable]) throws -> GRDB.Statement where RowDecoder : GRDB.TableRecord
   public func deleteAndFetchCursor(_ db: GRDB.Database) throws -> GRDB.RecordCursor<RowDecoder> where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord
   public func deleteAndFetchAll(_ db: GRDB.Database) throws -> [RowDecoder] where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord
   public func deleteAndFetchSet(_ db: GRDB.Database) throws -> Swift.Set<RowDecoder> where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord, RowDecoder : Swift.Hashable
   public func deleteAndFetchIds(_ db: GRDB.Database) throws -> Swift.Set<RowDecoder.ID> where RowDecoder : GRDB.TableRecord, RowDecoder : Swift.Identifiable, RowDecoder.ID : GRDB.DatabaseValueConvertible, RowDecoder.ID : GRDB.StatementColumnConvertible
 }
 extension GRDB.QueryInterfaceRequest {
+  #if compiler(>=5.3) && $NonescapableTypes
+  @discardableResult
+  public func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignment: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) throws -> GRDB.ColumnAssignment) throws -> Swift.Int where RowDecoder : GRDB.TableRecord
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @discardableResult
+  public func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignments: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) throws -> [GRDB.ColumnAssignment]) throws -> Swift.Int where RowDecoder : GRDB.TableRecord
+  #endif
   #if compiler(>=5.3) && $NonescapableTypes
   @discardableResult
   public func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, _ assignments: [GRDB.ColumnAssignment]) throws -> Swift.Int
@@ -1176,13 +1304,25 @@ extension GRDB.QueryInterfaceRequest {
 }
 extension GRDB.QueryInterfaceRequest {
   #if compiler(>=5.3) && $NonescapableTypes
+  public func updateAndFetchStatement(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignments: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) throws -> [GRDB.ColumnAssignment], select: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) -> [any GRDB.SQLSelectable]) throws -> GRDB.Statement where RowDecoder : GRDB.TableRecord
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func updateAndFetchStatement(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, _ assignments: [GRDB.ColumnAssignment], selection: [any GRDB.SQLSelectable]) throws -> GRDB.Statement
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func updateAndFetchCursor(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignments: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) throws -> [GRDB.ColumnAssignment]) throws -> GRDB.RecordCursor<RowDecoder> where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
   public func updateAndFetchCursor(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, _ assignments: [GRDB.ColumnAssignment]) throws -> GRDB.RecordCursor<RowDecoder> where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
+  public func updateAndFetchAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignments: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) throws -> [GRDB.ColumnAssignment]) throws -> [RowDecoder] where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func updateAndFetchAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, _ assignments: [GRDB.ColumnAssignment]) throws -> [RowDecoder] where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func updateAndFetchSet(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignments: (GRDB.QueryInterfaceRequest<RowDecoder>.DatabaseComponents) throws -> [GRDB.ColumnAssignment]) throws -> Swift.Set<RowDecoder> where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord, RowDecoder : Swift.Hashable
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
   public func updateAndFetchSet(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, _ assignments: [GRDB.ColumnAssignment]) throws -> Swift.Set<RowDecoder> where RowDecoder : GRDB.FetchableRecord, RowDecoder : GRDB.TableRecord, RowDecoder : Swift.Hashable
@@ -1208,7 +1348,7 @@ extension GRDB.ColumnExpression {
   public static func <<= (column: Self, value: some SQLExpressible) -> GRDB.ColumnAssignment
   public static func >>= (column: Self, value: some SQLExpressible) -> GRDB.ColumnAssignment
 }
-final public class DatabaseCollation : Swift.Identifiable, Swift.Sendable {
+@_hasMissingDesignatedInitializers final public class DatabaseCollation : Swift.Identifiable, Swift.Sendable {
   public struct ID : Swift.Hashable {
     public func hash(into hasher: inout Swift.Hasher)
     public static func == (lhs: GRDB.DatabaseCollation.ID, rhs: GRDB.DatabaseCollation.ID) -> Swift.Bool
@@ -1220,7 +1360,7 @@ final public class DatabaseCollation : Swift.Identifiable, Swift.Sendable {
     get
   }
   final public let name: Swift.String
-  public init(_ name: Swift.String, function: @escaping @Sendable (Swift.String, Swift.String) -> Foundation.ComparisonResult)
+  convenience public init(_ name: Swift.String, function: @escaping @Sendable (Swift.String, Swift.String) -> Foundation.ComparisonResult)
   @objc deinit
 }
 extension GRDB.DatabaseValueConvertible where Self : Foundation.ReferenceConvertible, Self.ReferenceType : GRDB.DatabaseValueConvertible {
@@ -1270,12 +1410,12 @@ extension GRDB.DatabasePool : GRDB.DatabaseReader {
   final public func close() throws
   final public func interrupt()
   @_disfavoredOverload final public func read<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  final public func read<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func read<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
   @_disfavoredOverload final public func unsafeRead<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  final public func unsafeRead<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func unsafeRead<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncUnsafeRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -1291,9 +1431,9 @@ extension GRDB.DatabasePool : GRDB.DatabaseReader {
 }
 extension GRDB.DatabasePool : GRDB.DatabaseWriter {
   @_disfavoredOverload final public func writeWithoutTransaction<T>(_ updates: (GRDB.Database) throws -> T) rethrows -> T
-  final public func writeWithoutTransaction<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func writeWithoutTransaction<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   @_disfavoredOverload final public func barrierWriteWithoutTransaction<T>(_ updates: (GRDB.Database) throws -> T) throws -> T
-  final public func barrierWriteWithoutTransaction<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func barrierWriteWithoutTransaction<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncBarrierWriteWithoutTransaction(_ updates: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -1317,6 +1457,9 @@ public typealias SQLiteConnection = Swift.OpaquePointer
     set
   }
   final public let configuration: GRDB.Configuration
+  final public var schemaSource: (any GRDB.DatabaseSchemaSource)? {
+    get
+  }
   final public let description: Swift.String
   final public var debugDescription: Swift.String {
     get
@@ -1564,6 +1707,8 @@ open class Record {
   @objc deinit
 }
 extension GRDB.Record : GRDB.TableRecord {
+  public typealias Columns = Swift.Never
+  public typealias DatabaseComponents = Swift.Never.Type
 }
 extension GRDB.Record : GRDB.PersistableRecord {
 }
@@ -1608,11 +1753,11 @@ extension GRDB.DatabaseSnapshotPool : GRDB.DatabaseSnapshotReader {
   final public func close() throws
   final public func interrupt()
   @_disfavoredOverload final public func read<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  final public func read<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func read<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
-  final public func unsafeRead<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func unsafeRead<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   final public func unsafeReentrantRead<T>(_ value: (GRDB.Database) throws -> T) throws -> T
   final public func _add<Reducer>(observation: GRDB.ValueObservation<Reducer>, scheduling scheduler: some ValueObservationScheduler, onChange: @escaping @Sendable (Reducer.Value) -> Swift.Void) -> GRDB.AnyDatabaseCancellable where Reducer : GRDB.ValueReducer
 }
@@ -1675,12 +1820,12 @@ extension GRDB.Row {
   #endif
   @inlinable final public subscript<Value>(columnName: Swift.String) -> Value where Value : GRDB.DatabaseValueConvertible {
     get {
-        try! decode(Value.self, forKey: columnName)
+        try! decode(Value.self, forColumn: columnName)
     }
   }
   @inlinable final public subscript<Value>(columnName: Swift.String) -> Value where Value : GRDB.DatabaseValueConvertible, Value : GRDB.StatementColumnConvertible {
     get {
-        try! decode(Value.self, forKey: columnName)
+        try! decode(Value.self, forColumn: columnName)
     }
   }
   #if compiler(>=5.3) && $NonescapableTypes
@@ -1690,12 +1835,12 @@ extension GRDB.Row {
   #endif
   @inlinable final public subscript<Value>(column: some ColumnExpression) -> Value where Value : GRDB.DatabaseValueConvertible {
     get {
-        try! decode(Value.self, forKey: column.name)
+        try! decode(Value.self, forColumn: column)
     }
   }
   @inlinable final public subscript<Value>(column: some ColumnExpression) -> Value where Value : GRDB.DatabaseValueConvertible, Value : GRDB.StatementColumnConvertible {
     get {
-        try! decode(Value.self, forKey: column.name)
+        try! decode(Value.self, forColumn: column)
     }
   }
   #if compiler(>=5.3) && $NonescapableTypes
@@ -1762,11 +1907,11 @@ extension GRDB.Row {
   }
 }
 extension GRDB.Row {
-  @inlinable final internal func decode<Value>(_ type: Value.Type = Value.self, atIndex index: Swift.Int) throws -> Value where Value : GRDB.DatabaseValueConvertible {
+  @inlinable final public func decode<Value>(_ type: Value.Type = Value.self, atIndex index: Swift.Int) throws -> Value where Value : GRDB.DatabaseValueConvertible {
         _checkIndex(index)
         return try Value.decode(fromRow: self, atUncheckedIndex: index)
     }
-  @inlinable final internal func decode<Value>(_ type: Value.Type = Value.self, forKey columnName: Swift.String) throws -> Value where Value : GRDB.DatabaseValueConvertible {
+  @inlinable final public func decode<Value>(_ type: Value.Type = Value.self, forColumn columnName: Swift.String) throws -> Value where Value : GRDB.DatabaseValueConvertible {
         guard let index = index(forColumn: columnName) else {
             if let value = Value.fromMissingColumn() {
                 return value
@@ -1775,14 +1920,17 @@ extension GRDB.Row {
             }
         }
         return try Value.decode(fromRow: self, atUncheckedIndex: index)
+    }
+  @inlinable final public func decode<Value>(_ type: Value.Type = Value.self, forColumn column: some ColumnExpression) throws -> Value where Value : GRDB.DatabaseValueConvertible {
+        try decode(type, forColumn: column.name)
     }
 }
 extension GRDB.Row {
-  @inline(__always) @inlinable final internal func decode<Value>(_ type: Value.Type = Value.self, atIndex index: Swift.Int) throws -> Value where Value : GRDB.DatabaseValueConvertible, Value : GRDB.StatementColumnConvertible {
+  @inline(__always) @inlinable final public func decode<Value>(_ type: Value.Type = Value.self, atIndex index: Swift.Int) throws -> Value where Value : GRDB.DatabaseValueConvertible, Value : GRDB.StatementColumnConvertible {
         _checkIndex(index)
         return try Value.fastDecode(fromRow: self, atUncheckedIndex: index)
     }
-  @inlinable final internal func decode<Value>(_ type: Value.Type = Value.self, forKey columnName: Swift.String) throws -> Value where Value : GRDB.DatabaseValueConvertible, Value : GRDB.StatementColumnConvertible {
+  @inlinable final public func decode<Value>(_ type: Value.Type = Value.self, forColumn columnName: Swift.String) throws -> Value where Value : GRDB.DatabaseValueConvertible, Value : GRDB.StatementColumnConvertible {
         guard let index = index(forColumn: columnName) else {
             if let value = Value.fromMissingColumn() {
                 return value
@@ -1792,8 +1940,21 @@ extension GRDB.Row {
         }
         return try Value.fastDecode(fromRow: self, atUncheckedIndex: index)
     }
+  @inlinable final public func decode<Value>(_ type: Value.Type = Value.self, forColumn column: some ColumnExpression) throws -> Value where Value : GRDB.DatabaseValueConvertible, Value : GRDB.StatementColumnConvertible {
+        try decode(type, forColumn: column.name)
+    }
   @usableFromInline
   final internal func fastDecode<Value>(_ type: Value.Type, atUncheckedIndex index: Swift.Int) throws -> Value where Value : GRDB.DatabaseValueConvertible, Value : GRDB.StatementColumnConvertible
+}
+extension GRDB.Row {
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public func decodeIfPresent<Record>(_ type: Record.Type = Record.self, forKey scope: Swift.String) throws -> Record? where Record : GRDB.FetchableRecord
+  #endif
+  final public func decode<Record>(_ type: Record.Type = Record.self, forKey scope: Swift.String) throws -> Record where Record : GRDB.FetchableRecord
+}
+extension GRDB.Row {
+  final public func decode<Collection>(_ type: Collection.Type = Collection.self, forKey key: Swift.String) throws -> Collection where Collection : Swift.RangeReplaceableCollection, Collection.Element : GRDB.FetchableRecord
+  final public func decode<Record>(_ type: Swift.Set<Record>.Type = Set<Record>.self, forKey key: Swift.String) throws -> Swift.Set<Record> where Record : GRDB.FetchableRecord, Record : Swift.Hashable
 }
 @_hasMissingDesignatedInitializers final public class RowCursor : GRDB.DatabaseCursor {
   public typealias Element = GRDB.Row
@@ -2021,12 +2182,12 @@ extension GRDB.PersistableRecord {
         didSave(saved)
     }
   #if compiler(>=5.3) && $NonescapableTypes
-  @inlinable public func upsertAndFetch(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String] = [], doUpdate assignments: ((_ excluded: GRDB.TableAlias) -> [GRDB.ColumnAssignment])? = nil) throws -> Self where Self : GRDB.FetchableRecord {
+  @inlinable public func upsertAndFetch(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String] = [], doUpdate assignments: ((_ excluded: GRDB.TableAlias<Self>) -> [GRDB.ColumnAssignment])? = nil) throws -> Self where Self : GRDB.FetchableRecord {
         try upsertAndFetch(db, as: Self.self, onConflict: conflictTarget, doUpdate: assignments)
     }
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
-  @inlinable public func upsertAndFetch<T>(_ db: GRDB.Database, as returnedType: T.Type, onConflict conflictTarget: [Swift.String] = [], doUpdate assignments: ((_ excluded: GRDB.TableAlias) -> [GRDB.ColumnAssignment])? = nil) throws -> T where T : GRDB.FetchableRecord, T : GRDB.TableRecord {
+  @inlinable public func upsertAndFetch<T>(_ db: GRDB.Database, as returnedType: T.Type, onConflict conflictTarget: [Swift.String] = [], doUpdate assignments: ((_ excluded: GRDB.TableAlias<Self>) -> [GRDB.ColumnAssignment])? = nil) throws -> T where T : GRDB.FetchableRecord, T : GRDB.TableRecord {
         try willSave(db)
         
         var success: (inserted: InsertionSuccess, returned: T)?
@@ -2057,7 +2218,7 @@ extension GRDB.PersistableRecord {
         return inserted
     }
   #if compiler(>=5.3) && $NonescapableTypes
-  @inlinable internal func upsertAndFetchWithCallbacks<T>(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String], doUpdate assignments: ((_ excluded: GRDB.TableAlias) -> [GRDB.ColumnAssignment])?, selection: [any GRDB.SQLSelectable], decode: (GRDB.Row) throws -> T) throws -> (GRDB.InsertionSuccess, T) {
+  @inlinable internal func upsertAndFetchWithCallbacks<T>(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String], doUpdate assignments: ((_ excluded: GRDB.TableAlias<Self>) -> [GRDB.ColumnAssignment])?, selection: [any GRDB.SQLSelectable], decode: (GRDB.Row) throws -> T) throws -> (GRDB.InsertionSuccess, T) {
         try willInsert(db)
         
         var success: (inserted: InsertionSuccess, returned: T)?
@@ -2084,12 +2245,12 @@ public protocol DatabaseReader : AnyObject, Swift.Sendable {
   func close() throws
   func interrupt()
   @_disfavoredOverload func read<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  func read<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  func read<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   func asyncRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
   @_disfavoredOverload func unsafeRead<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  func unsafeRead<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  func unsafeRead<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   func asyncUnsafeRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -2125,12 +2286,12 @@ extension GRDB.AnyDatabaseReader : GRDB.DatabaseReader {
   final public func close() throws
   final public func interrupt()
   @_disfavoredOverload final public func read<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  final public func read<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func read<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
   @_disfavoredOverload final public func unsafeRead<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  final public func unsafeRead<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func unsafeRead<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncUnsafeRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -2146,7 +2307,7 @@ extension GRDB.DatabaseSnapshotReader {
   public func asyncUnsafeRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
 }
-final public class DatabaseFunction : Swift.Identifiable, Swift.Sendable {
+@_hasMissingDesignatedInitializers final public class DatabaseFunction : Swift.Identifiable, Swift.Sendable {
   public struct ID : Swift.Hashable, Swift.Sendable {
     public static func == (a: GRDB.DatabaseFunction.ID, b: GRDB.DatabaseFunction.ID) -> Swift.Bool
     public func hash(into hasher: inout Swift.Hasher)
@@ -2159,7 +2320,7 @@ final public class DatabaseFunction : Swift.Identifiable, Swift.Sendable {
   }
   final public let id: GRDB.DatabaseFunction.ID
   #if compiler(>=5.3) && $NonescapableTypes
-  public init(_ name: Swift.String, argumentCount: Swift.Int? = nil, pure: Swift.Bool = false, function: @escaping @Sendable ([GRDB.DatabaseValue]) throws -> (any GRDB.DatabaseValueConvertible)?)
+  convenience public init(_ name: Swift.String, argumentCount: Swift.Int? = nil, pure: Swift.Bool = false, function: @escaping @Sendable ([GRDB.DatabaseValue]) throws -> (any GRDB.DatabaseValueConvertible)?)
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
   public init<Aggregate>(_ name: Swift.String, argumentCount: Swift.Int? = nil, pure: Swift.Bool = false, aggregate: Aggregate.Type) where Aggregate : GRDB.DatabaseAggregate
@@ -2167,7 +2328,7 @@ final public class DatabaseFunction : Swift.Identifiable, Swift.Sendable {
   final public func callAsFunction(_ arguments: any GRDB.SQLExpressible...) -> GRDB.SQLExpression
   @objc deinit
 }
-public protocol DatabaseAggregate {
+public protocol DatabaseAggregate : Swift.SendableMetatype {
   init()
   mutating func step(_ dbValues: [GRDB.DatabaseValue]) throws
   #if compiler(>=5.3) && $NonescapableTypes
@@ -2190,15 +2351,12 @@ internal enum RowKey : Swift.Hashable, Swift.Sendable {
     get
   }
 }
-@usableFromInline
-internal enum RowDecodingError : Swift.Error {
+public struct RowDecodingError : Swift.Error {
   @usableFromInline
   internal struct Context : Swift.CustomDebugStringConvertible, Swift.Sendable {
     @usableFromInline
     internal let debugDescription: Swift.String
   }
-  case keyNotFound(GRDB.RowKey, GRDB.RowDecodingError.Context)
-  case valueMismatch(any Any.Type, GRDB.RowDecodingError.Context)
   @usableFromInline
   internal static func valueMismatch(_ type: any Any.Type, sqliteStatement: GRDB.SQLiteStatement, index: Swift.CInt, context: GRDB.RowDecodingContext) -> GRDB.RowDecodingError
   @usableFromInline
@@ -2214,8 +2372,7 @@ internal struct RowDecodingContext {
   internal init(statement: GRDB.Statement, index: Swift.Int)
 }
 extension GRDB.RowDecodingError : Swift.CustomStringConvertible {
-  @usableFromInline
-  internal var description: Swift.String {
+  public var description: Swift.String {
     get
   }
 }
@@ -2721,6 +2878,13 @@ extension GRDB.SelectionRequest {
   public func annotated(with selection: [any GRDB.SQLSelectable]) -> Self
   public func annotated(with selection: any GRDB.SQLSelectable...) -> Self
 }
+extension GRDB.SelectionRequest where Self : GRDB.TypedRequest, Self.RowDecoder : GRDB.TableRecord {
+  public typealias DatabaseComponents = Self.RowDecoder.DatabaseComponents
+  public func select(_ selection: (Self.DatabaseComponents) throws -> any GRDB.SQLSelectable) rethrows -> Self
+  public func select(_ selection: (Self.DatabaseComponents) throws -> [any GRDB.SQLSelectable]) rethrows -> Self
+  public func annotated(with selection: (Self.DatabaseComponents) throws -> any GRDB.SQLSelectable) rethrows -> Self
+  public func annotated(with selection: (Self.DatabaseComponents) throws -> [any GRDB.SQLSelectable]) rethrows -> Self
+}
 public protocol FilteredRequest {
   func filterWhenConnected(_ predicate: @escaping @Sendable (GRDB.Database) throws -> any GRDB.SQLExpressible) -> Self
 }
@@ -2731,9 +2895,17 @@ extension GRDB.FilteredRequest {
   public func none() -> Self
   public func all() -> Self
 }
+extension GRDB.FilteredRequest where Self : GRDB.TypedRequest, Self.RowDecoder : GRDB.TableRecord {
+  public typealias DatabaseComponents = Self.RowDecoder.DatabaseComponents
+  public func filter(_ predicate: (Self.DatabaseComponents) throws -> any GRDB.SQLSpecificExpressible) rethrows -> Self
+}
 public protocol TableRequest {
   var databaseTableName: Swift.String { get }
-  func aliased(_ alias: GRDB.TableAlias) -> Self
+  func _aliased(_ alias: GRDB.TableAliasBase) -> Self
+}
+extension GRDB.TableRequest where Self : GRDB.TypedRequest {
+  public func aliased(_ alias: GRDB.TableAlias<Swift.Void>) -> Self
+  public func aliased(_ alias: GRDB.TableAlias<Self.RowDecoder>) -> Self
 }
 extension GRDB.TableRequest where Self : GRDB.FilteredRequest, Self : GRDB.TypedRequest {
   public func filter(key: some DatabaseValueConvertible) -> Self
@@ -2768,6 +2940,12 @@ extension GRDB.AggregatingRequest {
   public func having(sql: Swift.String, arguments: GRDB.StatementArguments = StatementArguments()) -> Self
   public func having(literal sqlLiteral: GRDB.SQL) -> Self
 }
+extension GRDB.AggregatingRequest where Self : GRDB.TypedRequest, Self.RowDecoder : GRDB.TableRecord {
+  public typealias DatabaseComponents = Self.RowDecoder.DatabaseComponents
+  public func group(_ expression: (Self.DatabaseComponents) throws -> any GRDB.SQLExpressible) rethrows -> Self
+  public func group(_ expressions: (Self.DatabaseComponents) throws -> [any GRDB.SQLExpressible]) rethrows -> Self
+  public func having(_ predicate: (Self.DatabaseComponents) throws -> any GRDB.SQLExpressible) rethrows -> Self
+}
 public protocol OrderedRequest {
   func orderWhenConnected(_ orderings: @escaping @Sendable (GRDB.Database) throws -> [any GRDB.SQLOrderingTerm]) -> Self
   func reversed() -> Self
@@ -2779,6 +2957,11 @@ extension GRDB.OrderedRequest {
   public func order(_ orderings: [any GRDB.SQLOrderingTerm]) -> Self
   public func order(sql: Swift.String, arguments: GRDB.StatementArguments = StatementArguments()) -> Self
   public func order(literal sqlLiteral: GRDB.SQL) -> Self
+}
+extension GRDB.OrderedRequest where Self : GRDB.TypedRequest, Self.RowDecoder : GRDB.TableRecord {
+  public typealias DatabaseComponents = Self.RowDecoder.DatabaseComponents
+  public func order(_ ordering: (Self.DatabaseComponents) throws -> any GRDB.SQLOrderingTerm) rethrows -> Self
+  public func order(_ orderings: (Self.DatabaseComponents) throws -> [any GRDB.SQLOrderingTerm]) rethrows -> Self
 }
 public protocol JoinableRequest<RowDecoder> : GRDB.TypedRequest {
   func _including(all association: GRDB._SQLAssociation) -> Self
@@ -2827,7 +3010,7 @@ extension GRDB.SQLSubqueryable {
   public func contains(_ element: some SQLExpressible) -> GRDB.SQLExpression
   public func exists() -> GRDB.SQLExpression
 }
-public protocol EncodableRecord {
+public protocol EncodableRecord : Swift.SendableMetatype {
   func encode(to container: inout GRDB.PersistenceContainer) throws
   static var databaseEncodingUserInfo: [Swift.CodingUserInfoKey : Any] { get }
   static func databaseJSONEncoder(for column: Swift.String) -> Foundation.JSONEncoder
@@ -2984,7 +3167,7 @@ extension GRDB.DatabaseValue : Swift.CustomStringConvertible {
     get
   }
 }
-public protocol _ValueReducer {
+public protocol _ValueReducer : Swift.SendableMetatype {
   associatedtype Fetcher : GRDB._ValueReducerFetcher
   associatedtype Value : Swift.Sendable
   func _makeFetcher() -> Self.Fetcher
@@ -3025,12 +3208,12 @@ extension GRDB.MutablePersistableRecord {
         didSave(saved)
     }
   #if compiler(>=5.3) && $NonescapableTypes
-  @inlinable public mutating func upsertAndFetch(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String] = [], doUpdate assignments: ((_ excluded: GRDB.TableAlias) -> [GRDB.ColumnAssignment])? = nil) throws -> Self where Self : GRDB.FetchableRecord {
+  @inlinable public mutating func upsertAndFetch(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String] = [], doUpdate assignments: ((_ excluded: GRDB.TableAlias<Self>) -> [GRDB.ColumnAssignment])? = nil) throws -> Self where Self : GRDB.FetchableRecord {
         try upsertAndFetch(db, as: Self.self, onConflict: conflictTarget, doUpdate: assignments)
     }
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
-  @inlinable public mutating func upsertAndFetch<T>(_ db: GRDB.Database, as returnedType: T.Type, onConflict conflictTarget: [Swift.String] = [], doUpdate assignments: ((_ excluded: GRDB.TableAlias) -> [GRDB.ColumnAssignment])? = nil) throws -> T where T : GRDB.FetchableRecord, T : GRDB.TableRecord {
+  @inlinable public mutating func upsertAndFetch<T>(_ db: GRDB.Database, as returnedType: T.Type, onConflict conflictTarget: [Swift.String] = [], doUpdate assignments: ((_ excluded: GRDB.TableAlias<Self>) -> [GRDB.ColumnAssignment])? = nil) throws -> T where T : GRDB.FetchableRecord, T : GRDB.TableRecord {
         try willSave(db)
         
         var success: (inserted: InsertionSuccess, returned: T)?
@@ -3061,7 +3244,7 @@ extension GRDB.MutablePersistableRecord {
         return inserted
     }
   #if compiler(>=5.3) && $NonescapableTypes
-  @inlinable internal mutating func upsertAndFetchWithCallbacks<T>(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String], doUpdate assignments: ((_ excluded: GRDB.TableAlias) -> [GRDB.ColumnAssignment])?, selection: [any GRDB.SQLSelectable], decode: (GRDB.Row) throws -> T) throws -> (GRDB.InsertionSuccess, T) {
+  @inlinable internal mutating func upsertAndFetchWithCallbacks<T>(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String], doUpdate assignments: ((_ excluded: GRDB.TableAlias<Self>) -> [GRDB.ColumnAssignment])?, selection: [any GRDB.SQLSelectable], decode: (GRDB.Row) throws -> T) throws -> (GRDB.InsertionSuccess, T) {
         try willInsert(db)
         
         var success: (inserted: InsertionSuccess, returned: T)?
@@ -3083,7 +3266,7 @@ extension GRDB.MutablePersistableRecord {
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
   @usableFromInline
-  internal func upsertAndFetchWithoutCallbacks<T>(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String], doUpdate assignments: ((_ excluded: GRDB.TableAlias) -> [GRDB.ColumnAssignment])?, selection: [any GRDB.SQLSelectable], decode: (GRDB.Row) throws -> T) throws -> (GRDB.InsertionSuccess, T)
+  internal func upsertAndFetchWithoutCallbacks<T>(_ db: GRDB.Database, onConflict conflictTarget: [Swift.String], doUpdate assignments: ((_ excluded: GRDB.TableAlias<Self>) -> [GRDB.ColumnAssignment])?, selection: [any GRDB.SQLSelectable], decode: (GRDB.Row) throws -> T) throws -> (GRDB.InsertionSuccess, T)
   #endif
 }
 public struct FTS5TokenizerDescriptor : Swift.Sendable {
@@ -3363,9 +3546,9 @@ extension GRDB.FetchableRecord where Self : GRDB.TableRecord, Self : Swift.Hasha
 }
 public protocol DatabaseWriter : GRDB.DatabaseReader {
   @_disfavoredOverload func writeWithoutTransaction<T>(_ updates: (GRDB.Database) throws -> T) rethrows -> T
-  func writeWithoutTransaction<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  func writeWithoutTransaction<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   @_disfavoredOverload func barrierWriteWithoutTransaction<T>(_ updates: (GRDB.Database) throws -> T) throws -> T
-  func barrierWriteWithoutTransaction<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  func barrierWriteWithoutTransaction<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   func asyncBarrierWriteWithoutTransaction(_ updates: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -3387,7 +3570,7 @@ extension GRDB.DatabaseWriter {
   @_disfavoredOverload public func vacuum(into filePath: Swift.String) throws
 }
 extension GRDB.DatabaseWriter {
-  public func write<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  public func write<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   public func erase() async throws
   public func vacuum() async throws
   public func vacuum(into filePath: Swift.String) async throws
@@ -3417,12 +3600,12 @@ extension GRDB.AnyDatabaseWriter : GRDB.DatabaseReader {
   final public func close() throws
   final public func interrupt()
   @_disfavoredOverload final public func read<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  final public func read<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func read<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
   @_disfavoredOverload final public func unsafeRead<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  final public func unsafeRead<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func unsafeRead<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncUnsafeRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -3431,9 +3614,9 @@ extension GRDB.AnyDatabaseWriter : GRDB.DatabaseReader {
 }
 extension GRDB.AnyDatabaseWriter : GRDB.DatabaseWriter {
   @_disfavoredOverload final public func writeWithoutTransaction<T>(_ updates: (GRDB.Database) throws -> T) rethrows -> T
-  final public func writeWithoutTransaction<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func writeWithoutTransaction<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   @_disfavoredOverload final public func barrierWriteWithoutTransaction<T>(_ updates: (GRDB.Database) throws -> T) throws -> T
-  final public func barrierWriteWithoutTransaction<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func barrierWriteWithoutTransaction<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncBarrierWriteWithoutTransaction(_ updates: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -3484,6 +3667,7 @@ public struct Configuration : Swift.Sendable {
   public var targetQueue: Dispatch.DispatchQueue?
   public var writeTargetQueue: Dispatch.DispatchQueue?
   public var persistentReadOnlyConnections: Swift.Bool
+  public var schemaSource: (any GRDB.DatabaseSchemaSource)?
   public init()
 }
 public struct HasManyAssociation<Origin, Destination> {
@@ -4120,17 +4304,23 @@ extension GRDB.TableRecord {
   public static func none() -> GRDB.QueryInterfaceRequest<Self>
   public static func select(_ selection: any GRDB.SQLSelectable...) -> GRDB.QueryInterfaceRequest<Self>
   public static func select(_ selection: [any GRDB.SQLSelectable]) -> GRDB.QueryInterfaceRequest<Self>
+  public static func select(_ selection: (Self.DatabaseComponents) throws -> any GRDB.SQLSelectable) rethrows -> GRDB.QueryInterfaceRequest<Self>
+  public static func select(_ selection: (Self.DatabaseComponents) throws -> [any GRDB.SQLSelectable]) rethrows -> GRDB.QueryInterfaceRequest<Self>
   public static func select(sql: Swift.String, arguments: GRDB.StatementArguments = StatementArguments()) -> GRDB.QueryInterfaceRequest<Self>
   public static func select(literal sqlLiteral: GRDB.SQL) -> GRDB.QueryInterfaceRequest<Self>
   public static func select<RowDecoder>(_ selection: [any GRDB.SQLSelectable], as type: RowDecoder.Type = RowDecoder.self) -> GRDB.QueryInterfaceRequest<RowDecoder>
   public static func select<RowDecoder>(_ selection: any GRDB.SQLSelectable..., as type: RowDecoder.Type = RowDecoder.self) -> GRDB.QueryInterfaceRequest<RowDecoder>
+  public static func select<RowDecoder>(_ selection: (Self.DatabaseComponents) throws -> any GRDB.SQLSelectable, as type: RowDecoder.Type = RowDecoder.self) rethrows -> GRDB.QueryInterfaceRequest<RowDecoder>
   public static func select<RowDecoder>(sql: Swift.String, arguments: GRDB.StatementArguments = StatementArguments(), as type: RowDecoder.Type = RowDecoder.self) -> GRDB.QueryInterfaceRequest<RowDecoder>
   public static func select<RowDecoder>(literal sqlLiteral: GRDB.SQL, as type: RowDecoder.Type = RowDecoder.self) -> GRDB.QueryInterfaceRequest<RowDecoder>
   public static func selectPrimaryKey<PrimaryKey>(as type: PrimaryKey.Type = PrimaryKey.self) -> GRDB.QueryInterfaceRequest<PrimaryKey>
   public static func selectID() -> GRDB.QueryInterfaceRequest<Self.ID> where Self : Swift.Identifiable
   public static func annotated(with selection: [any GRDB.SQLSelectable]) -> GRDB.QueryInterfaceRequest<Self>
   public static func annotated(with selection: any GRDB.SQLSelectable...) -> GRDB.QueryInterfaceRequest<Self>
+  public static func annotated(with selection: (Self.DatabaseComponents) throws -> any GRDB.SQLSelectable) rethrows -> GRDB.QueryInterfaceRequest<Self>
+  public static func annotated(with selection: (Self.DatabaseComponents) throws -> [any GRDB.SQLSelectable]) rethrows -> GRDB.QueryInterfaceRequest<Self>
   public static func filter(_ predicate: some SQLSpecificExpressible) -> GRDB.QueryInterfaceRequest<Self>
+  public static func filter(_ predicate: (Self.DatabaseComponents) throws -> any GRDB.SQLSpecificExpressible) rethrows -> GRDB.QueryInterfaceRequest<Self>
   public static func filter(key: some DatabaseValueConvertible) -> GRDB.QueryInterfaceRequest<Self>
   public static func filter(keys: some Collection<some DatabaseValueConvertible>) -> GRDB.QueryInterfaceRequest<Self>
   #if compiler(>=5.3) && $NonescapableTypes
@@ -4143,13 +4333,16 @@ extension GRDB.TableRecord {
   public static func filter(literal sqlLiteral: GRDB.SQL) -> GRDB.QueryInterfaceRequest<Self>
   public static func order(_ orderings: any GRDB.SQLOrderingTerm...) -> GRDB.QueryInterfaceRequest<Self>
   public static func order(_ orderings: [any GRDB.SQLOrderingTerm]) -> GRDB.QueryInterfaceRequest<Self>
+  public static func order(_ orderings: (Self.DatabaseComponents) throws -> any GRDB.SQLOrderingTerm) rethrows -> GRDB.QueryInterfaceRequest<Self>
+  public static func order(_ orderings: (Self.DatabaseComponents) throws -> [any GRDB.SQLOrderingTerm]) rethrows -> GRDB.QueryInterfaceRequest<Self>
   public static func orderByPrimaryKey() -> GRDB.QueryInterfaceRequest<Self>
   public static func order(sql: Swift.String, arguments: GRDB.StatementArguments = StatementArguments()) -> GRDB.QueryInterfaceRequest<Self>
   public static func order(literal sqlLiteral: GRDB.SQL) -> GRDB.QueryInterfaceRequest<Self>
   #if compiler(>=5.3) && $NonescapableTypes
   public static func limit(_ limit: Swift.Int, offset: Swift.Int? = nil) -> GRDB.QueryInterfaceRequest<Self>
   #endif
-  public static func aliased(_ alias: GRDB.TableAlias) -> GRDB.QueryInterfaceRequest<Self>
+  public static func aliased(_ alias: GRDB.TableAlias<Swift.Void>) -> GRDB.QueryInterfaceRequest<Self>
+  public static func aliased(_ alias: GRDB.TableAlias<Self>) -> GRDB.QueryInterfaceRequest<Self>
   public static func with<RowDecoder>(_ cte: GRDB.CommonTableExpression<RowDecoder>) -> GRDB.QueryInterfaceRequest<Self>
 }
 extension GRDB.TableRecord where Self : Swift.Identifiable, Self.ID : GRDB.DatabaseValueConvertible {
@@ -4164,10 +4357,18 @@ extension GRDB.AssociationToMany {
     get
   }
   public func average(_ expression: some SQLSpecificExpressible) -> GRDB.AssociationAggregate<Self.OriginRowDecoder>
+  public func average(_ expression: (Self.DatabaseComponents) throws -> some SQLSpecificExpressible) rethrows -> GRDB.AssociationAggregate<Self.OriginRowDecoder> where Self.RowDecoder : GRDB.TableRecord
   public func max(_ expression: some SQLSpecificExpressible) -> GRDB.AssociationAggregate<Self.OriginRowDecoder>
+  public func max(_ expression: (Self.DatabaseComponents) throws -> some SQLSpecificExpressible) rethrows -> GRDB.AssociationAggregate<Self.OriginRowDecoder> where Self.RowDecoder : GRDB.TableRecord
   public func min(_ expression: some SQLSpecificExpressible) -> GRDB.AssociationAggregate<Self.OriginRowDecoder>
+  public func min(_ expression: (Self.DatabaseComponents) throws -> some SQLSpecificExpressible) rethrows -> GRDB.AssociationAggregate<Self.OriginRowDecoder> where Self.RowDecoder : GRDB.TableRecord
   public func sum(_ expression: some SQLSpecificExpressible) -> GRDB.AssociationAggregate<Self.OriginRowDecoder>
+  public func sum(_ expression: (Self.DatabaseComponents) throws -> some SQLSpecificExpressible) rethrows -> GRDB.AssociationAggregate<Self.OriginRowDecoder> where Self.RowDecoder : GRDB.TableRecord
   public func total(_ expression: some SQLSpecificExpressible) -> GRDB.AssociationAggregate<Self.OriginRowDecoder>
+  public func total(_ expression: (Self.DatabaseComponents) throws -> some SQLSpecificExpressible) rethrows -> GRDB.AssociationAggregate<Self.OriginRowDecoder> where Self.RowDecoder : GRDB.TableRecord
+}
+extension GRDB.AssociationToMany where Self.RowDecoder : GRDB.TableRecord {
+  public typealias DatabaseComponents = Self.RowDecoder.DatabaseComponents
 }
 public struct AssociationAggregate<RowDecoder> {
 }
@@ -4347,6 +4548,7 @@ extension Swift.String {
   }
 }
 public func databaseQuestionMarks(count: Swift.Int) -> Swift.String
+public typealias GRDBSendableMetatype = Swift.SendableMetatype
 @inline(__always) @inlinable internal func GRDBPrecondition(_ condition: @autoclosure () -> Swift.Bool, _ message: @autoclosure () -> Swift.String = "", file: Swift.StaticString = #file, line: Swift.UInt = #line) {
      
      
@@ -4455,39 +4657,6 @@ extension GRDB.ValueObservation {
 }
 extension GRDB.SharedValueObservation {
   final public func values(bufferingPolicy: GRDB.AsyncValueObservation<Element>.BufferingPolicy = .unbounded) -> GRDB.AsyncValueObservation<Element>
-}
-@_hasMissingDesignatedInitializers public class TableAlias : @unchecked Swift.Sendable {
-  #if compiler(>=5.3) && $NonescapableTypes
-  public init(name: Swift.String? = nil)
-  #endif
-  public subscript(selectable: some SQLSelectable) -> GRDB.SQLSelection {
-    get
-  }
-  public subscript(expression: some SQLSpecificExpressible & SQLSelectable & SQLOrderingTerm) -> GRDB.SQLExpression {
-    get
-  }
-  public subscript(expression: some SQLJSONExpressible & SQLSpecificExpressible & SQLSelectable & SQLOrderingTerm) -> GRDB.AnySQLJSONExpressible {
-    get
-  }
-  public subscript(ordering: some SQLOrderingTerm) -> GRDB.SQLOrdering {
-    get
-  }
-  public subscript(column: Swift.String) -> GRDB.SQLExpression {
-    get
-  }
-  public var exists: GRDB.SQLExpression {
-    get
-  }
-  @objc deinit
-}
-extension GRDB.TableAlias : Swift.Equatable {
-  public static func == (lhs: GRDB.TableAlias, rhs: GRDB.TableAlias) -> Swift.Bool
-}
-extension GRDB.TableAlias : Swift.Hashable {
-  public func hash(into hasher: inout Swift.Hasher)
-  public var hashValue: Swift.Int {
-    get
-  }
 }
 extension Foundation.Data : GRDB.DatabaseValueConvertible, GRDB.StatementColumnConvertible {
   public init(sqliteStatement: GRDB.SQLiteStatement, index: Swift.CInt)
@@ -4767,6 +4936,7 @@ public struct FTS5Pattern : Swift.Sendable {
   #if compiler(>=5.3) && $NonescapableTypes
   public init?(matchingPrefixPhrase string: Swift.String)
   #endif
+  public init(rawPattern: Swift.String, allowedColumns: [Swift.String] = []) throws
 }
 extension GRDB.Database {
   final public func makeFTS5Pattern(rawPattern: Swift.String, forTable table: Swift.String) throws -> GRDB.FTS5Pattern
@@ -5020,6 +5190,11 @@ extension GRDB.MutablePersistableRecord {
         return success.returned
     }
   #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @inlinable public mutating func insertAndFetch<T>(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, fetch: (GRDB.Statement) throws -> T, select: (Self.DatabaseComponents) throws -> [any GRDB.SQLSelectable]) throws -> T {
+        try insertAndFetch(db, onConflict: conflictResolution, selection: select(Self.databaseComponents), fetch: fetch)
+    }
+  #endif
 }
 extension GRDB.MutablePersistableRecord {
   #if compiler(>=5.3) && $NonescapableTypes
@@ -5072,7 +5247,7 @@ extension GRDB.Association {
   public func forKey(_ codingKey: some CodingKey) -> Self
 }
 extension GRDB.Association {
-  public func aliased(_ alias: GRDB.TableAlias) -> Self
+  public func _aliased(_ alias: GRDB.TableAliasBase) -> Self
 }
 extension GRDB.Association {
   public func selectWhenConnected(_ selection: @escaping @Sendable (GRDB.Database) throws -> [any GRDB.SQLSelectable]) -> Self
@@ -5373,6 +5548,11 @@ extension GRDB.PersistableRecord {
         return success.returned
     }
   #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @inlinable public func insertAndFetch<T>(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, fetch: (GRDB.Statement) throws -> T, select: (Self.DatabaseComponents) throws -> [any GRDB.SQLSelectable]) throws -> T {
+        try insertAndFetch(db, onConflict: conflictResolution, selection: select(Self.databaseComponents), fetch: fetch)
+    }
+  #endif
 }
 extension GRDB.PersistableRecord {
   #if compiler(>=5.3) && $NonescapableTypes
@@ -5571,7 +5751,7 @@ extension GRDB.DatabasePublishers {
   public struct DatabaseRegion : Combine.Publisher {
     public typealias Output = GRDB.Database
     public typealias Failure = Swift.Error
-    public func receive<S>(subscriber: S) where S : Combine.Subscriber, S.Failure == any Swift.Error, S.Input == GRDB.Database
+    public func receive<S>(subscriber: S) where S : Combine.Subscriber, S : Swift.SendableMetatype, S.Failure == any Swift.Error, S.Input == GRDB.Database
   }
 }
 public struct LineDumpFormat : Swift.Sendable {
@@ -5608,7 +5788,7 @@ extension GRDB.TableRecord {
   #endif
 }
 extension GRDB.TableRecord {
-  public static func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>, on condition: @escaping @Sendable (_ left: GRDB.TableAlias, _ right: GRDB.TableAlias) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<Self, Destination>
+  public static func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>, on condition: @escaping @Sendable (_ left: GRDB.TableAlias<Self>, _ right: GRDB.TableAlias<Destination>) -> any GRDB.SQLExpressible) -> GRDB.JoinAssociation<Self, Destination>
   public static func association<Destination>(to cte: GRDB.CommonTableExpression<Destination>) -> GRDB.JoinAssociation<Self, Destination>
 }
 extension GRDB.TableRecord {
@@ -5723,6 +5903,7 @@ public struct DatabaseMigrator : Swift.Sendable {
   public init()
   public func disablingDeferredForeignKeyChecks() -> GRDB.DatabaseMigrator
   public mutating func registerMigration(_ identifier: Swift.String, foreignKeyChecks: GRDB.DatabaseMigrator.ForeignKeyChecks = .deferred, migrate: @escaping @Sendable (GRDB.Database) throws -> Swift.Void)
+  public mutating func registerMigration(_ identifier: Swift.String, foreignKeyChecks: GRDB.DatabaseMigrator.ForeignKeyChecks = .deferred, merging mergedIdentifiers: Swift.Set<Swift.String> = [], migrate: @escaping @Sendable (_ db: GRDB.Database, _ appliedIdentifiers: Swift.Set<Swift.String>) throws -> Swift.Void)
   public func migrate(_ writer: any GRDB.DatabaseWriter) throws
   public func migrate(_ writer: any GRDB.DatabaseWriter, upTo targetIdentifier: Swift.String) throws
   #if compiler(>=5.3) && $NonescapableTypes
@@ -5788,7 +5969,7 @@ extension GRDB.ValueObservation {
 extension GRDB.DatabasePublishers {
   public struct Value<Output> : Combine.Publisher {
     public typealias Failure = Swift.Error
-    public func receive<S>(subscriber: S) where Output == S.Input, S : Combine.Subscriber, S.Failure == any Swift.Error
+    public func receive<S>(subscriber: S) where Output == S.Input, S : Combine.Subscriber, S : Swift.SendableMetatype, S.Failure == any Swift.Error
   }
 }
 extension GRDB.ValueObservation {
@@ -5797,15 +5978,23 @@ extension GRDB.ValueObservation {
   @preconcurrency public static func tracking<Value>(regions: [any GRDB.DatabaseRegionConvertible], fetch: @escaping @Sendable (GRDB.Database) throws -> Value) -> GRDB.ValueObservation<Reducer> where Reducer == GRDB.ValueReducers.Fetch<Value>, Value : Swift.Sendable
   @preconcurrency public static func tracking<Value>(_ fetch: @escaping @Sendable (GRDB.Database) throws -> Value) -> GRDB.ValueObservation<Reducer> where Reducer == GRDB.ValueReducers.Fetch<Value>, Value : Swift.Sendable
 }
-public protocol TableRecord {
+public protocol TableRecord : Swift.SendableMetatype {
+  associatedtype Columns = Swift.Never
+  associatedtype DatabaseComponents = Self.Columns.Type
   static var databaseTableName: Swift.String { get }
   static var databaseSelection: [any GRDB.SQLSelectable] { get }
+  static var databaseComponents: Self.DatabaseComponents { get }
 }
 extension GRDB.TableRecord {
   public static var databaseTableName: Swift.String {
     get
   }
   public static var databaseSelection: [any GRDB.SQLSelectable] {
+    get
+  }
+}
+extension GRDB.TableRecord where Self.DatabaseComponents == Self.Columns.Type {
+  public static var databaseComponents: Self.Columns.Type {
     get
   }
 }
@@ -5853,6 +6042,14 @@ extension GRDB.TableRecord {
   #endif
 }
 extension GRDB.TableRecord {
+  #if compiler(>=5.3) && $NonescapableTypes
+  @discardableResult
+  public static func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignments: (Self.DatabaseComponents) throws -> [GRDB.ColumnAssignment]) throws -> Swift.Int
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @discardableResult
+  public static func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, assignment: (Self.DatabaseComponents) throws -> GRDB.ColumnAssignment) throws -> Swift.Int
+  #endif
   #if compiler(>=5.3) && $NonescapableTypes
   @discardableResult
   public static func updateAll(_ db: GRDB.Database, onConflict conflictResolution: GRDB.Database.ConflictResolution? = nil, _ assignments: [GRDB.ColumnAssignment]) throws -> Swift.Int
@@ -6093,12 +6290,12 @@ extension GRDB.DatabaseQueue : GRDB.DatabaseReader {
   final public func close() throws
   final public func interrupt()
   @_disfavoredOverload final public func read<T>(_ value: (GRDB.Database) throws -> T) throws -> T
-  final public func read<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func read<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
   @_disfavoredOverload final public func unsafeRead<T>(_ value: (GRDB.Database) throws -> T) rethrows -> T
-  final public func unsafeRead<T>(_ value: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func unsafeRead<T>(_ value: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncUnsafeRead(_ value: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif
@@ -6113,9 +6310,9 @@ extension GRDB.DatabaseQueue : GRDB.DatabaseWriter {
   final public func inTransaction(_ kind: GRDB.Database.TransactionKind? = nil, _ updates: (GRDB.Database) throws -> GRDB.Database.TransactionCompletion) throws
   #endif
   @_disfavoredOverload final public func writeWithoutTransaction<T>(_ updates: (GRDB.Database) throws -> T) rethrows -> T
-  final public func writeWithoutTransaction<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func writeWithoutTransaction<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   @_disfavoredOverload final public func barrierWriteWithoutTransaction<T>(_ updates: (GRDB.Database) throws -> T) throws -> T
-  final public func barrierWriteWithoutTransaction<T>(_ updates: @escaping @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
+  final public func barrierWriteWithoutTransaction<T>(_ updates: @Sendable (GRDB.Database) throws -> T) async throws -> T where T : Swift.Sendable
   #if compiler(>=5.3) && $NonescapableTypes
   final public func asyncBarrierWriteWithoutTransaction(_ updates: @escaping @Sendable (Swift.Result<GRDB.Database, any Swift.Error>) -> Swift.Void)
   #endif

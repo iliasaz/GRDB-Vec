@@ -6,7 +6,7 @@
 	<dict>
 		<key>Resources/Info.plist</key>
 		<data>
-		fvCM3CepQlf40kLuqJw5A9ioNzo=
+		Rs4fKpFz3SSe7OYB67UhEmkbBy4=
 		</data>
 		<key>Resources/PrivacyInfo.xcprivacy</key>
 		<data>
@@ -33,7 +33,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			0SgHo/ISe/gftf5fQgg7cD1+wo0ep8N9oq0AIm85Hf4=
+			upv/oSTi7jwWJb/KjGj+vFE99kIiEpx8CAOQyyp5fu8=
 			</data>
 		</dict>
 		<key>Headers/GRDBCustomSQLite-USER.h</key>
@@ -50,81 +50,74 @@
 			tLTLzCvW3ajq80gQPDMMlxZ2pZs3MsygaAmPV03kOZQ=
 			</data>
 		</dict>
-		<key>Headers/sqlite3ext.h</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			sYTdFYbZNRM9N612+jU/rwoQIf8v3t7tzDSY//dLu5Q=
-			</data>
-		</dict>
 		<key>Modules/GRDB.swiftmodule/arm64-apple-macos.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ZmQJtXfSsFtPyC1NcRa+ECXpPe1noUvG1bvHe2PdXvQ=
+			4C3EbzRpg9LFYH7a7P2N6+/g7rttvUylVs02+T/Hkh0=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/arm64-apple-macos.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			YdN0/6xcBeqntoWmsI5djtiYYyZ5E9RI1tOjrx43kAU=
+			fQoMXQLIb6Emln63LigfHK1375B0zChz3y2nKbN3gdQ=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/arm64-apple-macos.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			Qgoal53vJrYtsBgzcOgUd+J2moJPB08e69xHuzjxUHw=
+			Tl/ynzl1gLV+9LFnRZvp+sBXwGX0Y2jKhUQBR559Lck=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/arm64-apple-macos.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			YdN0/6xcBeqntoWmsI5djtiYYyZ5E9RI1tOjrx43kAU=
+			fQoMXQLIb6Emln63LigfHK1375B0zChz3y2nKbN3gdQ=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/arm64-apple-macos.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			pSbZVA+wlAOnR6Y7ATyvO92wu9FYuX6DsPOH6WjIu14=
+			nNiTjeWWaWDGIUOxAWIFCKDn2WOlVBAcB9zbj/4ymZE=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/x86_64-apple-macos.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ZmQJtXfSsFtPyC1NcRa+ECXpPe1noUvG1bvHe2PdXvQ=
+			4C3EbzRpg9LFYH7a7P2N6+/g7rttvUylVs02+T/Hkh0=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/x86_64-apple-macos.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			1i5IXaxr9w4m23YvYBBL7OW79yZcW7pbiUnMnZaUVqs=
+			D2H2Ox1ErxdmS4I6XVLZa90POW7RYO778VpkiXxxZA0=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/x86_64-apple-macos.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			EIwRuSy4kmhnhjZHBgnfl+9kZ8VNpmU8kzbdwnZj6DY=
+			m9kORRIY2WeAOCnuxOoFJRe4dy8gzOF3mChI8Jf3apQ=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/x86_64-apple-macos.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			1i5IXaxr9w4m23YvYBBL7OW79yZcW7pbiUnMnZaUVqs=
+			D2H2Ox1ErxdmS4I6XVLZa90POW7RYO778VpkiXxxZA0=
 			</data>
 		</dict>
 		<key>Modules/GRDB.swiftmodule/x86_64-apple-macos.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			Q52Tp16qzK/2yb/ErtzGiCmSClxqrxSWU3ZWoOs5DQE=
+			TKKi1/PZ+vAyxkc4sUGDS/NDJGP4QkNEb3HFahqhuPg=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
@@ -145,7 +138,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			hy/KLjB0L2lziZ7ieY0M1Gdf1GMhFhkUj4nrotAo5ow=
+			ufKmy167nTzc5jU854SBOS6kuqrVlcHVuO4AUt5C0Y4=
 			</data>
 		</dict>
 		<key>Resources/PrivacyInfo.xcprivacy</key>
