@@ -12,6 +12,10 @@ let package = Package(
     .library(
       name: "GRDB",
       targets: ["GRDB"]
+    ),
+    .library(
+      name: "GRDBSQLite",
+      targets: ["GRDBSQLite"]
     )
   ],
   targets: [
@@ -27,5 +31,9 @@ let package = Package(
       name: "GRDB",
       path: "Binary/GRDB.xcframework"
     ),
+    .systemLibrary(
+      name: "GRDBSQLite",
+      providers: [.apt(["libsqlite3-dev"])]
+    )
   ]
 )
